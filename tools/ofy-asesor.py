@@ -2,7 +2,7 @@
 """
 MENDIZ — Datos del asesor «Configura tu Mendiz» (only-for-you-configura.html)
 
-Lee los montajes de los siete modelos Only For You y escribe
+Lee los montajes de los nueve modelos Only For You y escribe
 js/data/ofy-montajes.js (window.MENDIZ_OFY), que consume js/ofy-asesor.js.
 
   · F14 SL-SLP: js/data/f14-montajes.js (los mismos datos que el configurador).
@@ -64,6 +64,16 @@ MODELS = {
         text='Para competir en gravel y combinar caminos con tramos de carretera.',
         href='g12-sl.html', img='assets/img/g12-sl/g12-sl-card-1200.webp', alt='Mendiz G12 SL · Marrón tierra',
         tipo='CONV', disciplina='GRAVEL', modalidad='GRVL_RCNG', material='CARBON', eje=None),
+    'g11am': dict(
+        name='G11AM', tag='Gravel · Aventura', claim='Gravel para viajar con equipaje.',
+        text='Para rutas largas y bikepacking por pistas.',
+        href='g11am.html', img='assets/img/g11am/g11am-card-1200.webp', alt='Mendiz G11AM',
+        tipo='CONV', disciplina='GRAVEL', modalidad='GRVL_XPLR', material='CARBON', eje=None),
+    'ef21': dict(
+        name='EF21', tag='Eléctrica · Carretera', claim='Carretera con asistencia Polini.',
+        text='Cuadro de carbono y batería de 500 Wh.',
+        href='ef21.html', img='assets/img/ef21/ef21-card-1200.webp', alt='Mendiz EF21',
+        tipo='E-BIKE', disciplina='ROAD', modalidad=None, material='CARBON', eje=None),
     'x40-sl-icr': dict(
         name='X40 SL-ICR', tag='Montaña · Doble suspensión', claim='Sube con ritmo. Baja con control.',
         text='Para cross country y rutas donde buscas suspensión delantera y trasera.',
@@ -80,6 +90,7 @@ MODELS = {
 # Fulcrum Lite GR: aluminio, como indica el código del montaje (el mismo
 # montaje con ruedas de carbono lleva el sufijo .C).
 WHEELS = {
+    'FULCRUM E-RACING 400': ('Fulcrum E-Racing 400', 'W_ALLOY'),
     'DT SWISS A-1800': ('DT Swiss A-1800', 'W_ALLOY'),
     'VISION TC45 CARBON': ('Vision TC45 Carbon', 'W_CARBON'),
     'FULCRUM SONIQ 42/47': ('Fulcrum Soniq 42/47', 'W_CARBON'),
@@ -211,6 +222,7 @@ def build(model, code, name, price, specs):
         return None
     wheel, wheel_cat = wheels_of(specs['Ruedas'])
     fork, fork_code = fork_of(specs.get('Horquilla'))
+    wheel_image = f'assets/img/ofy-asesor/ruedas-{slug(wheel)}.webp'
     return {
         'modelo': model, 'code': code, 'name': name, 'precio': price,
         'tipo': m['tipo'], 'disciplina': m['disciplina'], 'modalidad': m['modalidad'],
@@ -219,7 +231,7 @@ def build(model, code, name, price, specs):
         'version': 'STANDARD',
         'horquilla': fork_code, 'horquillaLabel': fork,
         'transmision': trans,
-        'ruedas': wheel_cat, 'ruedasLabel': wheel, 'ruedasImg': f'assets/img/ofy-asesor/ruedas-{slug(wheel)}.webp',
+        'ruedas': wheel_cat, 'ruedasLabel': wheel, 'ruedasImg': wheel_image if (ROOT / wheel_image).is_file() else None,
         'specs': {k: specs[k] for k in ('Cambio', 'Bielas', 'Cassette', 'Frenos', 'Horquilla', 'Motor', 'Batería') if specs.get(k)},
     }
 

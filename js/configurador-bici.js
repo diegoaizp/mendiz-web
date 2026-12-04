@@ -9,7 +9,7 @@
    (js/data/f14-colores.js). Lee de la URL ?montaje=, ?talla= y el color:
      de serie       ?color=blanco
      personalizado  ?pintura=personalizada&acabado=…&diseno=…&color=…
-                    &color2=…&pegatinas=…   (?trama=… de enlaces antiguos = corte F14)
+                    &color2=…&pegatinas=…   (?trama=… de enlaces antiguos = diseño 1)
 
    · Cuadro (SL | SLP) → filtra los grupos.
    · Grupo → filtra las ruedas. Grupo + ruedas = un montaje de serie, que
@@ -24,12 +24,26 @@
    ========================================================================== */
 
 (() => {
-  const data = window.MENDIZ_F14;
-  const PZ = window.MENDIZ_F14_COLORES;
+  const params = new URLSearchParams(location.search);
+  const requestedModel = params.get('modelo');
+  const catalog = window.MENDIZ_MODELOS_CONFIGURADOR;
+  const octane = catalog && Object.hasOwn(catalog, requestedModel) ? catalog[requestedModel] : null;
+  const modelId = octane ? requestedModel : 'f14-sl-slp';
+  const data = octane || window.MENDIZ_F14;
+  const PZ = octane ? MendizOctane.palette(window.MENDIZ_F14_COLORES, octane, modelId) : window.MENDIZ_F14_COLORES;
   const root = document.querySelector('[data-configurator]');
   if (!data || !PZ || !root) return;
 
-  const DEFAULT_BUILD = 'F14SL.05';
+  if (octane) MendizOctane.present(root, octane, modelId);
+  const modelPicker = root.querySelector('[data-configurator-model]');
+  const models = { 'f14-sl-slp': window.MENDIZ_F14, ...catalog };
+  for (const [id, model] of Object.entries(models)) modelPicker.add(new Option(model.modelo, id));
+  modelPicker.value = modelId;
+  modelPicker.addEventListener('change', () => {
+    location.href = 'configurador-f14.html?' + new URLSearchParams({ modelo: modelPicker.value });
+  });
+  const DEFAULT_BUILD = data.montajes[0].code;
+  const frameName = b => octane ? data.modelo : 'F14 ' + b.cuadro;
 
   // Colores ------------------------------------------------------------------
   const FINISHES = { mate: 'Mate', brillo: 'Brillo' };
@@ -47,7 +61,7 @@
   // Muestra multicolor de la tarjeta «Personalizado» mientras no se ha elegido
   const RAINBOW = 'conic-gradient(from 200deg, #ea0016, #ff6025, #fde533, #4ec64e, #2ea7f7, #16207b, #c80050, #ea0016)';
 
-  const SIZES = [
+  const SIZES = data.tallas || [
     { id: 'XS', stack: 520, reach: 380 },
     { id: 'S', stack: 533, reach: 388 },
     { id: 'M', stack: 554, reach: 389 },
@@ -68,6 +82,8 @@
     ['Cockpit', [['Manillar', 'Manillar y potencia']]],
     ['Componentes', [['Tija', 'Tija'], ['Sillín', 'Sillín']]],
   ];
+
+  if (octane?.montajes[0].componentes.Motor) GROUPS.push(['Asistencia eléctrica', [['Motor', 'Motor'], ['Batería', 'Batería']]]);
 
   const FRAME_WEIGHT = { SL: '820 g', SLP: '720 g' };
 
@@ -100,8 +116,6 @@
   const refocus = (container, name) => container.querySelector(`input[name="${name}"]:checked`)?.focus();
 
   // Estado -----------------------------------------------------------------
-  const params = new URLSearchParams(location.search);
-
   // Pintura: «serie» (uno de los tres de serie) o «custom» (personalizador).
   // custom guarda lo elegido en el personalizador aunque se vuelva a serie.
   function paintFromUrl() {
@@ -112,9 +126,11 @@
     const isCustom = params.get('pintura') === 'personalizada' || (c && !serieOf(c) && colorOf(c));
     if (isCustom) {
       if (colorOf(c)) custom.c1 = c;
-      // ?trama= viene de enlaces anteriores al paso «Diseño»: era el corte F14
+      // ?trama= viene de enlaces anteriores al paso «Diseño»: era el diseño 1
       const oldTrama = params.get('trama') && params.get('trama') !== 'none' ? params.get('trama') : null;
-      const d = disenoOf(params.get('diseno')) || (oldTrama ? disenoOf('corte-f14') : null);
+      const previousIds = {'corte-f14': 'diseno-1', 'corte-f12': 'diseno-2', 'corte-g12': 'diseno-3', 'corte-x21': 'diseno-4'};
+      const requested = params.get('diseno');
+      const d = disenoOf(previousIds[requested] || requested) || (oldTrama ? disenoOf('diseno-1') : null);
       if (d && d.id !== 'liso' && isReady(d) && tierOf(custom.c1) === 'std') {
         custom.diseno = d.id;
         custom.c2 = color2Of(d.id, params.get('color2') || oldTrama)?.id || d.colores2[0].id;
@@ -130,7 +146,7 @@
   const state = {
     build: byCode(params.get('montaje')) || byCode(DEFAULT_BUILD),
     paint: paintFromUrl(),
-    origin: params.get('origen') === '3d' ? '3d' : 'psd',
+    origin: (octane || params.get('origen') === '3d') ? '3d' : 'psd',
     size: SIZES.some((s) => s.id === params.get('talla')) ? params.get('talla') : null,
     picks: {},      // clave del componente → índice de la opción elegida (0 = de serie)
     open: null,     // componente con las opciones abiertas
@@ -151,15 +167,19 @@
   // «Blanco · brillo» o «Rojo · mate · personalizado»
   function paintText() {
     const l = look();
-    return `${colorOf(l.c1).label} · ${lower(FINISHES[l.finish])}${state.paint.mode === 'custom' ? ' · personalizado' : ''}`;
+    return `${colorLabel()} · ${lower(FINISHES[l.finish])}${state.paint.mode === 'custom' ? ' · personalizado' : ''}`;
   }
-  // Detalle del personalizado: «Rojo mate · corte F14 en negro · pegatinas en oro»
+  // Detalle del personalizado: «Rojo mate · diseño 1 en negro · pegatinas en oro»
   function customText(c = state.paint.custom) {
     return [
       `${colorOf(c.c1).label} ${lower(FINISHES[state.paint.finish])}`,
       c.diseno !== 'liso' ? `${lower(disenoOf(c.diseno).label)} en ${lower(color2Of(c.diseno, c.c2).label)}` : '',
       `pegatinas en ${lower(pegOf(c.peg).label)}`,
     ].filter(Boolean).join(' · ');
+  }
+  function colorLabel() {
+    const stock = state.paint.mode === 'serie' && serieOf(state.paint.serie);
+    return stock?.label || colorOf(look().c1).label;
   }
   const buildText = (b = state.build) => `${b.grupo} · ${b.componentes.Ruedas}`;
 
@@ -184,9 +204,10 @@
     const c = b.componentes;
     if (key === 'Bielas') return crankOf(b).model;
     if (key === 'Platos') return crankOf(b).platos[0] || 'Según montaje';
+    if (key === 'Cuadro' && octane) return data.modelo;
     if (key === 'Cuadro') return `F14 ${b.cuadro} · carbono MonoShell EPS+`;
-    if (key === 'Manillar') return `${c.Manillar}, potencia ${c.Potencia.toLowerCase()}`;
-    return c[key];
+    if (key === 'Manillar') return [c.Manillar, c.Potencia && 'potencia ' + c.Potencia.toLowerCase()].filter(Boolean).join(', ');
+    return c[key] || '—';
   }
 
   // Opciones de cada componente. La primera es siempre la de serie.
@@ -364,7 +385,9 @@
         img.onerror = reject;
         img.src = src;
       });
-      preloaded.set(src, ready.catch((error) => {
+      // Límite de imágenes decodificadas al recorrer toda la paleta.
+      if (preloaded.size >= 16) preloaded.delete(preloaded.keys().next().value);
+      preloaded.set(src, ready.then(() => img).catch((error) => {
         preloaded.delete(src);
         throw error;
       }));
@@ -373,10 +396,11 @@
   };
   let photoToken = 0;
 
-  const colorLayer = (color) => state.origin === '3d' ? `octane/${color.capa}` : color.capa;
+  const colorLayer = (color) => octane ? `octane/${color.id}-${state.paint.finish}` : state.origin === '3d' ? `octane/${color.capa}` : color.capa;
 
-  const secondaryLayer = (color) => state.origin === '3d' && color.capa3d ? color.capa3d : color.capa;
+  const secondaryLayer = (color) => octane ? colorLayer(color) : state.origin === '3d' && color.capa3d ? color.capa3d : color.capa;
 
+  let paintedFrame;
   function applyPhoto() {
     const l = look();
     const want = {
@@ -384,18 +408,23 @@
       color: LAYER(colorLayer(colorOf(l.c1))),
       color2: l.diseno !== 'liso' ? LAYER(secondaryLayer(color2Of(l.diseno, l.c2))) : null,
       pegatinas: LAYER(pegOf(l.peg).capa),
-      brillos: l.finish === 'brillo' ? LAYER(PZ.fijas.brillos) : null,
+      brillos2: PZ.fijas.brillos2 && l.finish === 'brillo' ? LAYER(PZ.fijas.brillos2) : null,
+      brillos: PZ.fijas.brillos && l.finish === 'brillo' ? LAYER(PZ.fijas.brillos) : null,
       componentes: LAYER(PZ.fijas.componentes),
     };
+    const mask = octane && want.color2 ? PZ.capas + 'octane/disenos/' + l.diseno + '.png' : null;
     const token = ++photoToken;
     const slow = setTimeout(() => { if (token === photoToken) bike.classList.add('is-loading'); }, 150);
     bike.setAttribute('aria-busy', 'true');
-    Promise.all(Object.values(want).filter(Boolean).map(preload)).then(() => {
+    const paths = [...Object.values(want), mask].filter(Boolean);
+    Promise.all(paths.map(preload)).then(images => {
       clearTimeout(slow);
       if (token !== photoToken) return;
       // En los cortes de pintura el barniz cubre los dos colores del cuadro.
-      if (color2Of(l.diseno, l.c2)?.capa3d) slots.brillos.before(slots.color2);
-      else slots.color2.before(slots.brillos);
+      if (!octane) {
+        if (color2Of(l.diseno, l.c2)?.capa3d) slots.brillos.before(slots.color2);
+        else slots.color2.before(slots.brillos);
+      }
       Object.entries(want).forEach(([k, name]) => {
         const img = slots[k];
         if (!img) return;
@@ -403,7 +432,14 @@
         if (img.getAttribute('src') !== name) img.src = name;
         img.hidden = false;
       });
-      bike.setAttribute('aria-label', `Mendiz F14 SL-SLP en ${lower(colorOf(l.c1).label)}, vista lateral`);
+      paintedFrame?.remove();
+      if (mask) {
+        const image = src => images[paths.indexOf(src)];
+        paintedFrame = MendizOctane.compose(image(want.color), image(want.color2), image(mask));
+        slots.color.after(paintedFrame);
+        slots.color.hidden = slots.color2.hidden = true;
+      }
+      bike.setAttribute('aria-label', `Mendiz ${data.modelo} en ${lower(colorOf(l.c1).label)}, vista lateral`);
     }).catch(() => {}).finally(() => {
       clearTimeout(slow);
       if (token !== photoToken) return;
@@ -454,7 +490,7 @@
         value: s.id,
         checked: !isCustom && p.serie === s.id,
         lead: chip(c.sw),
-        title: esc(c.label),
+        title: esc(s.label || c.label),
         sub: `${FINISHES[p.finish]} · pegatinas en ${esc(lower(pegOf(s.pegatinas).label))}`,
         aside: 'Incluido',
         asideMuted: true,
@@ -640,7 +676,7 @@
             </div>
           </div>
         </div>
-        <p class="configurator-customizer__note">Un color distinto a los de serie suma ${eur(PZ.precios.color)} al PVP y un corte, ${eur(PZ.precios.corte)} más. Los colores premium suman ${eur(PZ.precios.premium)} y van con el diseño de un color. El acabado no cambia el precio.</p>`;
+        <p class="configurator-customizer__note">Un color distinto a los de serie suma ${eur(PZ.precios.color)} al PVP y un diseño bicolor, ${eur(PZ.precios.corte)} más. Los colores premium suman ${eur(PZ.precios.premium)} y van con el diseño de un color. El acabado no cambia el precio.</p>`;
     $('[data-customizer-extra]').textContent = `Color personalizado: +${eur(colorExtra())}`;
   }
 
@@ -795,7 +831,7 @@
     const input = e.target.closest('.configurator-color')?.querySelector('input');
     const item = input && find(PZ_LISTS[input.name]?.() || [], input.value);
     if (!item) return;
-    preload(LAYER(input.name === 'customizer-primary' ? colorLayer(item) : secondaryLayer(item))).catch(() => {});
+    preload(LAYER(input.name === 'customizer-primary' ? colorLayer(item) : input.name === 'customizer-decals' ? item.capa : secondaryLayer(item))).catch(() => {});
     const val = pzBody.querySelector(`[data-customizer-value="${input.name}"]`);
     if (val) val.textContent = item.label;
   });
@@ -876,7 +912,7 @@
 
     // Editable y no editable se ven igual; la única diferencia es el botón.
     // Debajo del valor solo aparece una nota cuando se ha cambiado algo.
-    const note = changed ? `Cambiado · ${delta(opt.delta)}` : key === 'Cuadro' ? `${FRAME_WEIGHT[state.build.cuadro]} en talla M` : '';
+    const note = changed ? `Cambiado · ${delta(opt.delta)}` : key === 'Cuadro' && FRAME_WEIGHT[state.build.cuadro] ? `${FRAME_WEIGHT[state.build.cuadro]} en talla M` : '';
     const text = `
           <div class="configurator-part__text">
             <span class="configurator-part__label">${esc(label)}</span>
@@ -964,7 +1000,7 @@
     const tag = '<span class="configurator-badge configurator-badge--changed">Cambiado</span>';
     const colorRows = p.mode === 'serie'
       ? [
-        ['Color', `${esc(colorOf(l.c1).label)} · de serie`],
+        ['Color', `${esc(colorLabel())} · de serie`],
         ['Acabado', FINISHES[l.finish]],
         ['Pegatinas', pegOf(l.peg).label],
       ]
@@ -978,7 +1014,7 @@
       ];
     const groups = [
       ['Tu bici', [
-        ['Cuadro', `F14 ${b.cuadro}`],
+        ['Cuadro', frameName(b)],
         ['Grupo', b.grupo],
         ['Ruedas', b.componentes.Ruedas],
         ['Montaje de referencia', b.name],
@@ -998,7 +1034,7 @@
   }
 
   function syncUrl() {
-    const q = new URLSearchParams({ modelo: 'f14-sl-slp', montaje: state.build.code });
+    const q = new URLSearchParams({ modelo: modelId, montaje: state.build.code });
     const p = state.paint;
     if (p.mode === 'serie') {
       q.set('color', p.serie);
@@ -1016,7 +1052,7 @@
     $$('[data-configurator-cta]').forEach((a) => a.setAttribute('href', `distribuidores.html?${q}`));
     if (state.origin === '3d') q.set('origen', '3d');
     history.replaceState(null, '', `${location.pathname}?${q}`);
-    document.title = `Configura tu F14 ${state.build.cuadro} · ${state.build.grupo} | Mendiz`;
+    document.title = `Configura tu ${frameName(state.build)} · ${state.build.grupo} | Mendiz`;
     updateSaveState();
   }
 
@@ -1049,7 +1085,7 @@
     const list = readSaved().filter((c) => c.query !== location.search);
     list.unshift({
       query: location.search,
-      name: `F14 ${state.build.cuadro} · ${state.build.grupo}`,
+      name: `${frameName(state.build)} · ${state.build.grupo}`,
       summary: $('[data-configurator-summary]').textContent,
       price: eur(total().sum),
       date: new Date().toISOString(),

@@ -39,9 +39,9 @@ const F14_ESTANDAR = [
   { id: 'verde-manzana', label: 'Verde manzana', sw: '#4ec64e', capa: 'f14sl-n07-verde_nuevo' },
 ];
 
-function coloresDelCorteF14(modelo) {
+function coloresDelDiseno(diseno) {
   return F14_ESTANDAR.map(({ id, label, sw, capa }) => ({
-    id, label, sw, capa: `cortes/${modelo}/${capa}`, capa3d: `octane/cortes/${modelo}/${capa}`,
+    id, label, sw, capa: `disenos/${diseno}/${diseno}-${capa}`, capa3d: `octane/disenos/${diseno}/${diseno}-${capa}`,
   }));
 }
 
@@ -76,16 +76,16 @@ window.MENDIZ_F14_COLORES = {
   disenos: [
     { id: 'liso', label: 'Un color', sub: 'Todo el cuadro en el color principal' },
     {
-      id: 'corte-f14', label: 'Corte F14', sub: 'Trama gráfica de la F14 en el color secundario',
+      id: 'diseno-1', label: 'Diseño 1', sub: 'Trama gráfica en el color secundario',
       colores2: [
-        { id: 'plata', label: 'Plata', sw: '#a6a6ab', capa: 'f14sl-color02_trama-c19-plata' },
-        { id: 'blanco', label: 'Blanco', sw: '#f3f3f3', capa: 'f14sl-color02_trama-c03-blanco' },
-        { id: 'negro', label: 'Negro', sw: '#151515', capa: 'f14sl-color02_trama-c18-grafito' },
+        { id: 'plata', label: 'Plata', sw: '#a6a6ab', capa: 'disenos/diseno-1/diseno-1-f14sl-c19-plata' },
+        { id: 'blanco', label: 'Blanco', sw: '#f3f3f3', capa: 'disenos/diseno-1/diseno-1-f14sl-c03-blanco' },
+        { id: 'negro', label: 'Negro', sw: '#151515', capa: 'disenos/diseno-1/diseno-1-f14sl-c18-grafito' },
       ],
     },
-    { id: 'corte-f12', label: 'Corte F12', sub: 'El corte de la F12 SL', colores2: coloresDelCorteF14('f12') },
-    { id: 'corte-g12', label: 'Corte G12', sub: 'El corte de la G12 SL', colores2: coloresDelCorteF14('g12') },
-    { id: 'corte-x21', label: 'Corte X21', sub: 'El corte de la X21 SL', colores2: coloresDelCorteF14('x21') },
+    { id: 'diseno-2', label: 'Diseño 2', sub: 'Franja en el tubo superior y la dirección', colores2: coloresDelDiseno('diseno-2') },
+    { id: 'diseno-3', label: 'Diseño 3', sub: 'Degradado en la parte trasera del cuadro', colores2: coloresDelDiseno('diseno-3') },
+    { id: 'diseno-4', label: 'Diseño 4', sub: 'Dirección y horquilla en el color secundario', colores2: coloresDelDiseno('diseno-4') },
   ],
 
   // Pegatinas (logotipos del cuadro): las mismas con estándar y premium

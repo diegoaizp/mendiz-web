@@ -121,7 +121,7 @@
   aspect-ratio: 2500 / 1667;
   transition: opacity var(--dur) var(--ease);
 }
-.configurator__bike img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.configurator__bike img, .configurator__bike canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .configurator__bike img[hidden] { display: none; }
 .configurator__bike.is-loading { opacity: 0.4; }
 /* Móvil: la escena mantiene su caja (3:2) y la bici crece dentro. El lienzo
@@ -711,3 +711,6 @@
 .closed-build-code { margin-top: var(--s-3); font-size: var(--fs-base); line-height: var(--lh-body); color: var(--c-ink-3); }
 .closed-build-lead { max-width: 42ch; font-size: var(--fs-lead); line-height: var(--lh-lead); letter-spacing: var(--ls-lead); color: var(--c-ink-2); }
 
+
+.configurator-model-picker { display: flex; align-items: center; gap: .65rem; grid-column: 1 / -1; font-size: .875rem; }
+.configurator-model-picker select { font: inherit; color: inherit; background: white; border: 1px solid var(--c-line); border-radius: .3rem; padding: .4rem .65rem; }
