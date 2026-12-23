@@ -917,6 +917,37 @@ if (buildsButton && buildsTarget && 'IntersectionObserver' in window) {
   });
 }
 
+// En fichas con varias gamas, la barra fija muestra el precio de entrada
+// de la selección mientras se ve el selector de color o el grid de montajes.
+if (stickySubnav?.hasAttribute('data-range-summary') && 'IntersectionObserver' in window) {
+  const name = stickySubnav.querySelector('.subnav__name');
+  const price = stickySubnav.querySelector('.subnav__buy strong');
+  const initial = { model: name.textContent, from: price.textContent };
+  let visible = null;
+
+  function showRange() {
+    const active = visible?.querySelector('[data-from]:is(:checked, [aria-pressed="true"])');
+    const range = active?.dataset || initial;
+    name.textContent = range.model;
+    price.textContent = range.from;
+  }
+
+  const ranges = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) visible = entry.target;
+      else if (visible === entry.target) visible = null;
+    });
+    showRange();
+  }, { rootMargin: '-15% 0px -10%' });
+  document.querySelectorAll('[data-range]').forEach((section) => {
+    ranges.observe(section);
+    section.addEventListener('change', showRange);
+    section.addEventListener('click', (e) => {
+      if (e.target.closest('[data-filter]')) showRange();
+    });
+  });
+}
+
 // Selector de color: guarda el color en la URL y en los enlaces -------------
 // Los enlaces con [data-keep] (configurador, distribuidor) heredan ?color=.
 // La foto la cambia [data-stage-colors] (abajo).
@@ -941,9 +972,12 @@ function applyColor(value, updateUrl = true) {
 if (colorInputs.length) {
   colorInputs.forEach((i) => i.addEventListener('change', () => applyColor(i.value)));
   const fallback = ([...colorInputs].find((i) => i.checked) || colorInputs[0]).value;
-  const fromUrl = new URLSearchParams(location.search).get('color');
-  // Un ?color= que no existe en esta página no deja la foto en blanco
-  applyColor([...colorInputs].some((i) => i.value === fromUrl) ? fromUrl : fallback, false);
+  const params = new URLSearchParams(location.search);
+  const fromUrl = params.get('color');
+  const chosen = [...colorInputs].find((i) => i.value === fromUrl)
+    || [...colorInputs].find((i) => i.dataset.aliases?.split(' ').includes(fromUrl))
+    || [...colorInputs].find((i) => i.dataset.frameDefault === params.get('cuadro'));
+  applyColor(chosen?.value || fallback, false);
 }
 
 // La bici en grande: cambio de color sin mover la bici -------------------------
@@ -952,13 +986,19 @@ if (colorInputs.length) {
 // imagen. Se precarga antes de cambiar (sin parpadeo) y al pasar por encima
 // de la muestra. El ?color= lo gestiona applyColor (arriba).
 document.querySelectorAll('[data-stage-colors]').forEach((picker) => {
-  const img = picker.closest('.product-stage')?.querySelector('[data-stage-bike]');
+  const stage = picker.closest('.product-stage');
+  const img = stage?.querySelector('[data-stage-bike]');
   if (!img) return;
   const inputs = [...picker.querySelectorAll('input[data-src]')];
   const cache = new Map();
-  const preload = (src) => {
+  // Precarga la variante que corresponda a la pantalla actual.
+  const preload = ({ dataset: { src, srcset } }) => {
     if (!cache.has(src)) {
       const pre = new Image();
+      if (srcset) {
+        pre.sizes = img.sizes;
+        pre.srcset = srcset;
+      }
       pre.src = src;
       cache.set(src, pre.decode ? pre.decode().catch(() => {}) : Promise.resolve());
     }
@@ -968,16 +1008,36 @@ document.querySelectorAll('[data-stage-colors]').forEach((picker) => {
 
   function show(input) {
     const current = ++token;
-    preload(input.dataset.src).then(() => {
+    const choice = input.dataset;
+    const link = stage.querySelector('[data-stage-action]');
+    if (link && choice.link) {
+      link.setAttribute('href', choice.link);
+      link.textContent = choice.action;
+    }
+    const dealer = document.querySelector('[data-stage-dealer]');
+    if (dealer && choice.product) {
+      const href = new URL(dealer.getAttribute('href'), location.href);
+      href.searchParams.set('modelo', choice.product);
+      href.searchParams.set('color', choice.color);
+      dealer.setAttribute('href', dealer.getAttribute('href').split('?')[0] + href.search);
+    }
+    const caption = stage.querySelector('[data-stage-selection]');
+    if (caption) caption.textContent = choice.model + ' · ' + choice.label;
+
+    preload(input).then(() => {
       if (current !== token) return;
-      img.src = input.dataset.src;
-      if (img.dataset.alt) img.alt = img.dataset.alt.replace('{color}', input.dataset.label.toLowerCase());
+      const model = stage.querySelector('[data-stage-model]');
+      if (model) model.textContent = choice.model;
+      if (choice.srcset) img.srcset = choice.srcset;
+      img.src = choice.src;
+      if (choice.alt) img.alt = choice.alt;
+      else if (img.dataset.alt) img.alt = img.dataset.alt.replace('{color}', choice.label.toLowerCase());
     });
   }
 
   inputs.forEach((input) => {
     input.addEventListener('change', () => show(input));
-    input.closest('label')?.addEventListener('pointerenter', () => preload(input.dataset.src), { once: true });
+    input.closest('label')?.addEventListener('pointerenter', () => preload(input), { once: true });
   });
   const checked = inputs.find((i) => i.checked);
   if (checked && img.getAttribute('src') !== checked.dataset.src) show(checked);

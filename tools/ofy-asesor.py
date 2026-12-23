@@ -41,9 +41,8 @@ MODELS = {
     'f14-sl-slp': dict(
         name='F14 SL-SLP', tag='Carretera · Rendimiento', claim='Sube ligero. Mantén el ritmo.',
         text='Para entrenar y competir en recorridos variados, con subidas, llanos y bajadas.',
-        href='f14-sl-slp.html', img='assets/img/f14-sl-slp/f14-sl-slp-card-1200.webp', alt='Mendiz F14 SL-SLP · Blanco',
-        tipo='CONV', disciplina='ROAD', modalidad='PERFORMANCE', material='CARBON', eje=None,
-        color='blanco'),
+        href='f14-sl-slp.html?color=negro', img='assets/img/f14-sl-slp/heros/f14-negro-1500.webp', alt='Mendiz F14 SL-SLP en negro mate con logotipos plateados, montaje F14SL.05',
+        tipo='CONV', disciplina='ROAD', modalidad='PERFORMANCE', material='CARBON', eje=None),
     'f12-sl': dict(
         name='F12 SL', tag='Carretera · Aero', claim='Encuentra tu ritmo en el llano.',
         text='Para rodar rápido en llano y en grupo, con un cuadro de perfiles aerodinámicos.',

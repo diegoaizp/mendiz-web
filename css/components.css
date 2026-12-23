@@ -621,6 +621,15 @@ html.is-header-hidden .subnav { top: 0; }
   transition: transform var(--dur-media) var(--ease);
 }
 .bike-card:hover .bike-card__media img { transform: scale(1.03); }
+/* Recortes F14 de catálogo y vistas previas. La sombra usa el mismo lienzo. */
+img[src*="/f14-sl-slp/heros/"] {
+  background: url("../assets/img/f9-sl/f09-sombra.webp") center / contain no-repeat;
+}
+.mega-menu__preview img[src*="/f14-sl-slp/heros/"] {
+  object-fit: contain;
+  object-position: center bottom;
+  background-position: center bottom;
+}
 /* Iguala al fondo de tarjeta las fotos con fondo #e8e8e8 */
 .bike-card__media img.is-gray-bg { filter: brightness(1.0175); }
 
@@ -812,6 +821,13 @@ html.is-header-hidden .subnav { top: 0; }
   transform-origin: 100% 0;
   translate: 2% 4%;
   mix-blend-mode: darken;
+}
+.choice__item:not(.choice__item--dark) .choice__media img[src*="/f14-sl-slp/heros/"] {
+  mix-blend-mode: normal;
+  background-position: right top;
+}
+.choice--centered .choice__item:not(.choice__item--dark) .choice__media img[src*="/f14-sl-slp/heros/"] {
+  background-position: center;
 }
 /* Fichas oscuras: degradado bajo el texto para que se lea sobre la foto */
 .choice__item--dark .choice__media::after {

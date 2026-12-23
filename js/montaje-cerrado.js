@@ -4,7 +4,7 @@
    es cerrado (grupo, ruedas y componentes los define Mendiz) y solo se eligen
    el color (uno de los tres MPL) y la talla, con las mismas tarjetas que el
    configurador. Datos: window.MENDIZ_MONTAJE_CERRADO (js/data/f14-mpl-montajes.js).
-   La URL lleva el montaje y lo elegido (?montaje=F14S.01C&color=negro&talla=M)
+   La URL lleva el montaje y lo elegido (?montaje=F14.01C&color=negro&talla=M)
    y se actualiza al cambiar; sin parámetros: montaje por defecto, verde y sin
    talla. También: barra fija con precio y CTA, y la geometría en <dialog>
    (sus botones de talla eligen también la talla aquí).
@@ -38,11 +38,15 @@
 
   // Estado: montaje fijo; color y talla elegibles -------------------------------
   const params = new URLSearchParams(location.search);
-  const build = data.montajes.find((m) => m.code === params.get('montaje'))
+  // Los enlaces antiguos usaban F14S también en los montajes con ruedas de carbono.
+  const requested = (params.get('montaje') || '').replace(/^F14S\.(05C|02C|01C)$/, 'F14.$1');
+  const build = data.montajes.find((m) => m.code === requested)
     || data.montajes.find((m) => m.code === data.porDefecto);
+  $('[data-closed-build-legacy]').hidden = !requested || requested === build.code;
   const colorOf = (id) => data.colores.find((c) => c.id === id);
+  const photo = data.fotos[build.code];
   const state = {
-    color: (colorOf(params.get('color')) || colorOf('verde')).id,
+    color: (colorOf(params.get('color')) || colorOf(photo?.color) || colorOf('verde')).id,
     size: SIZES.some((s) => s.id === params.get('talla')) ? params.get('talla') : null,
   };
   const value = (key) => {
@@ -59,7 +63,7 @@
   document.title = `${data.modelo} ${build.code} · Montaje MPL | Mendiz`;
 
   // Componentes: filas sin botón de editar (como las no editables del
-  // configurador). Grupos sin ningún dato (p. ej. Frenos en 105 mecánico) no se pintan
+  // configurador). Se omiten los grupos sin datos
   const filled = GROUPS.filter(([, items]) => items.some(([key]) => value(key)));
   $('[data-closed-build-parts]').innerHTML = filled.map(([title, items]) => `
       <div class="configurator-group">
@@ -104,10 +108,9 @@
     sub: `Stack ${s.stack} · Reach ${s.reach} mm`,
   })).join(''));
 
-  // Bici: un solo recorte por color; los otros se precargan para que el cambio
-  // sea inmediato
+  // Cada fotografía carga únicamente el tamaño que necesita la pantalla.
   const bike = $('[data-closed-build-bike]');
-  window.addEventListener('load', () => data.colores.forEach((c) => { new Image().src = c.img; }), { once: true });
+  const note = $('[data-closed-build-photo]');
 
   // Pintar lo que depende de color y talla -------------------------------------------
   function render() {
@@ -115,8 +118,18 @@
     const size = state.size ? `Talla ${state.size}` : 'Talla sin elegir';
     const summary = `${build.grupo} · ${build.ruedas} · ${color.label}`;
 
-    if (bike.getAttribute('src') !== color.img) bike.src = color.img;
-    $('[data-closed-build-stage]').setAttribute('aria-label', `Mendiz ${data.modelo} en ${color.label.toLowerCase()}, vista lateral`);
+    const exact = photo?.color === color.id;
+    const image = exact ? photo : color;
+    const shown = exact ? build.code : 'F14.02C';
+    if (bike.getAttribute('src') !== image.img) {
+      bike.width = image.width;
+      bike.height = Math.round(image.width * 2 / 3);
+      bike.srcset = image.srcset;
+      bike.src = image.img;
+    }
+    note.hidden = shown === build.code;
+    const description = 'Mendiz ' + data.modelo + ' en ' + color.label.toLowerCase() + ', montaje ' + shown;
+    $('[data-closed-build-stage]').setAttribute('aria-label', description);
     setText('[data-closed-build-summary]', `${summary} · ${size}`);
     setText('[data-closed-build-bar-sum]', `${build.code} · ${color.label}${state.size ? ` · ${size}` : ''}`);
 

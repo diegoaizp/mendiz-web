@@ -706,6 +706,26 @@
    elegibles (tarjetas .configurator-card). Etiqueta «Montaje MPL» sobre el nombre y,
    debajo, código y resumen. */
 .closed-build-tag { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); }
+/* El enlace de vuelta y la leyenda quedan fuera del área de la bicicleta. */
+@media (max-width: 767px) {
+  .product--f14 .configurator__stage {
+    grid-template-columns: minmax(0, 1fr);
+    aspect-ratio: auto;
+    height: calc(200vw / 3 + var(--s-8));
+  }
+  .product--f14 .configurator__bike { translate: 0 var(--s-2); }
+}
+@media (max-width: 1023px) and (orientation: landscape) {
+  .product--f14 .configurator__stage { position: relative; top: auto; }
+}
+.closed-build-photo {
+  position: absolute;
+  bottom: var(--s-2);
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  color: var(--c-ink-3);
+}
 .closed-build-tag__badge { border-color: var(--c-ink); background: var(--c-ink); color: var(--c-paper); }
 .closed-build-tag__text { font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--c-ink-3); }
 .closed-build-code { margin-top: var(--s-3); font-size: var(--fs-base); line-height: var(--lh-body); color: var(--c-ink-3); }

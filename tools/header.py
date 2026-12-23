@@ -84,7 +84,7 @@ MENU = [
                 'all': 'Ver todas las bicis de carretera',
                 'types': [('rendimiento', 'Rendimiento'), ('aero', 'Aero'), ('gran-fondo', 'Gran fondo'), ('triatlon', 'Triatlón')],
                 'items': [
-                    model('F14 SL-SLP', 'Desde 3.490 €', 'f14-sl-slp.html', 'assets/img/f14-sl-slp/f14-sl-slp-hero-1200.webp', 'rendimiento'),
+                    model('F14 SL-SLP', 'Desde 3.490 €', 'f14-sl-slp.html', 'assets/img/f14-sl-slp/heros/f14-negro-900.webp', 'rendimiento'),
                     model('F12 SL', 'Desde 3.390 €', 'f12-sl.html', 'assets/img/f12-sl/f12-sl-hero-1200.webp', 'aero'),
                     model('F9 SL', 'Desde 2.640 €', 'f9-sl.html', 'assets/img/f9-sl/f9-sl-hero-1200.webp', 'gran-fondo'),
                     model('TT10', 'Desde 7.100 €', 'tt10.html', 'assets/img/tt10/tt10-hero-1200.webp', 'triatlon'),
@@ -164,7 +164,7 @@ MENU = [
                 'id': 'configura', 'label': 'Configura tu bici', 'href': 'only-for-you-modelos.html', 'kind': 'models',
                 'all': 'Ver todas las bicis Only For You',
                 'items': [
-                    model('F14 SL-SLP', 'Carretera', 'configurador-f14.html?modelo=f14-sl-slp', 'assets/img/f14-sl-slp/f14-sl-slp-hero-1200.webp'),
+                    model('F14 SL-SLP', 'Carretera', 'configurador-f14.html?modelo=f14-sl-slp', 'assets/img/f14-sl-slp/heros/f14-negro-900.webp'),
                     model('F12 SL', 'Carretera', 'configurador-f14.html?modelo=f12-sl', 'assets/img/f12-sl/f12-sl-hero-1200.webp'),
                     model('F9 SL', 'Carretera', 'configurador-f14.html?modelo=f9-sl', 'assets/img/f9-sl/f9-sl-hero-1200.webp'),
                     model('TT10', 'Triatlón', 'configurador-f14.html?modelo=tt10', 'assets/img/tt10/tt10-hero-1200.webp'),
@@ -210,7 +210,7 @@ MENU = [
                 'id': 'carretera', 'label': 'Carretera MPL', 'href': 'mpl.html#modelos', 'kind': 'models',
                 'all': 'Ver todas las bicis MPL',
                 'items': [
-                    model('F14 MPL', 'Desde 2.150 €', 'montaje-f14-mpl.html', 'assets/img/mpl/f14-mpl-1200.webp'),
+                    model('F14 MPL', 'Desde 2.990 €', 'montaje-f14-mpl.html', 'assets/img/f14-sl-slp/heros/f14-mpl-verde-oro-900.webp'),
                     model('F9 MPL', 'Desde 2.050 €', f'{WEB}/carretera/mendiz-f9-mpl', 'assets/img/mpl/f9-mpl-1200.webp'),
                 ],
                 'teaser': {'img': 'assets/img/compartido/categorias/carretera-mpl.webp', 'eyebrow': 'Carretera MPL',

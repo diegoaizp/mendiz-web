@@ -38,8 +38,8 @@
     'f14-sl-slp': {
       name: 'F14 SL-SLP', tag: 'Carretera · Rendimiento', claim: 'Sube ligero. Mantén el ritmo.',
       text: 'Para entrenar y competir en recorridos variados, con subidas, llanos y bajadas.',
-      price: 'Desde 3.490 €', href: 'f14-sl-slp.html', custom: 'configurador-f14.html?modelo=f14-sl-slp',
-      img: 'assets/img/f14-sl-slp/f14-sl-slp-card-1200.webp', w: 1200, h: 800, alt: 'Mendiz F14 SL-SLP · Blanco',
+      price: 'Desde 3.490 €', href: 'f14-sl-slp.html?color=negro', custom: 'configurador-f14.html?modelo=f14-sl-slp',
+      img: 'assets/img/f14-sl-slp/heros/f14-negro-1500.webp', w: 1500, h: 1000, alt: 'Mendiz F14 SL-SLP en negro mate con logotipos plateados, montaje F14SL.05',
       erp: { tipo: 'CONV', disciplina: 'ROAD', modalidad: 'PERFORMANCE', material: 'CARBON' },
       gamas: ['CARBON SL', 'CARBON SLP'], mpl: 'f14-mpl',
     },
@@ -168,8 +168,8 @@
     'f14-mpl': {
       name: 'F14 MPL', tag: 'Carretera · Rendimiento', claim: 'Ligera, rápida y al alcance de más ciclistas.',
       text: 'Para entrenar y competir en carretera con el cuadro de carbono de la F14.',
-      price: 'Desde 2.150 €', href: 'f14-sl-slp.html?cuadro=mpl#montajes', custom: 'montaje-f14-mpl.html', customLabel: 'Ver montaje MPL',
-      img: 'assets/img/mpl/f14-mpl-1200.webp', w: 1200, h: 800, alt: 'Mendiz F14 MPL en verde inglés con detalles en oro, vista lateral',
+      price: 'Desde 2.990 €', href: 'f14-sl-slp.html?cuadro=mpl&color=verde-oro#montajes', custom: 'montaje-f14-mpl.html', customLabel: 'Ver montaje MPL',
+      img: 'assets/img/f14-sl-slp/heros/f14-mpl-verde-oro-1500.webp', w: 1500, h: 1000, alt: 'Mendiz F14 MPL en verde inglés con acabado brillante y logotipos dorados, montaje F14.02C',
       gama: 'CARBON S',
     },
     'f9-mpl': {

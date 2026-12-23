@@ -15,7 +15,7 @@ El proyecto está construido en **HTML5 semántico, CSS moderno nativo (Custom P
 
 ### Estado de referencia del catálogo («Gold Master» F14)
 De los 16 modelos del catálogo actual, **únicamente el ecosistema de la Mendiz F14 está desarrollado a fondo como referencia maestra (Gold Master)**:
-1. **`f14-sl-slp.html`** — Ficha completa de producto (vídeo local, escenario de colores de serie, KPIs tipográficos, narrativa de diseño, zigzag editorial de tecnologías, vídeo en uso con apertura por scroll, galería por revelado, acordeones técnicos con plano SVG vectorial interactivo + tabla de geometría + calculadora de talla, bloque dual OFY/MPL, 18 tarjetas de montaje filtrables SL/SLP/MPL y FAQ con JSON-LD).
+1. **`f14-sl-slp.html`** — Ficha completa de producto (vídeo local, escenario de colores de serie, KPIs tipográficos, narrativa de diseño, zigzag editorial de tecnologías, vídeo en uso con apertura por scroll, galería por revelado, acordeones técnicos con plano SVG vectorial interactivo + tabla de geometría + calculadora de talla, bloque dual OFY/MPL, 16 tarjetas de montaje filtrables (6 SL, 6 SLP y 4 MPL) y FAQ con JSON-LD).
 2. **`configurador-f14.html`** — Configurador interactivo **Only For You** con personalizador multicapa en tiempo real (`2500 × 1667` WebP), cálculo dinámico de PVP, edición de componentes, recomendación de talla y estado persistido en URL + `localStorage`.
 3. **`montaje-f14-mpl.html`** — Vista de montaje cerrado **MPL Concept** (edición limitada con selección de acabado MPL y talla sobre la misma arquitectura visual del configurador).
 
@@ -55,7 +55,7 @@ MENDIZ dev/
 │   ├── data/                     # 6 payloads de datos puros (window.MENDIZ_*)
 │   │   ├── f14-montajes.js       # Montajes, componentes y precios F14 SL-SLP
 │   │   ├── f14-colores.js        # Colores de serie, estándar, premium, tramas y pegatinas F14
-│   │   ├── f14-mpl-montajes.js   # 6 montajes cerrados y 3 acabados de F14 MPL
+│   │   ├── f14-mpl-montajes.js   # 4 montajes cerrados y 3 acabados de F14 MPL
 │   │   ├── niveles-decision.js   # Los 10 niveles y 55 opciones del ERP (los dos asesores)
 │   │   ├── ofy-montajes.js       # Árbol consolidado de los 7 modelos OFY (generado)
 │   │   ├── distribuidores-data.js# 221 distribuidores en España y capitales provinciales
@@ -140,7 +140,7 @@ Al migrar a un CMS, API REST/GraphQL o base de datos, estos 7 archivos represent
 |---|---|---|---|
 | `f14-montajes.js` | `window.MENDIZ_F14` | `configurador-bici.js`, `tools/ofy-asesor.py` | `{ modelo, montajes: [{ code, name, cuadro, grupo, precio, componentes: {...}, resumen: {...} }] }` |
 | `f14-colores.js` | `window.MENDIZ_F14_COLORES` | `configurador-bici.js` | `{ capas, fijas: { sombra, brillos, componentes }, precios: { color, trama, premium }, serie: [...], colores: { std: [...], premium: [...] }, tramas: [...], pegatinas: [...] }` |
-| `f14-mpl-montajes.js` | `window.MENDIZ_MONTAJE_CERRADO` | `montaje-cerrado.js` | `{ modelo, slug, coleccion, porDefecto, colores: [{ id, label, sw, img }], montajes: [{ code, grupo, desarrollo, ruedas, precio, peso, componentes }] }` |
+| `f14-mpl-montajes.js` | `window.MENDIZ_MONTAJE_CERRADO` | `montaje-cerrado.js` | `{ modelo, slug, coleccion, porDefecto, colores: [{ id, label, sw, img, srcset, width }], fotos, montajes: [{ code, grupo, desarrollo, ruedas, precio, peso, componentes }] }` |
 | `niveles-decision.js` | `window.MENDIZ_NIVELES` | `que-mendiz.js`, `ofy-asesor.js`, `tools/ofy-asesor.py` | `[{ field, label, q, help, options: [{ erp, ps, id, title, text, icon, img?, alt? }] }]` (10 niveles del ERP; los montajes y modelos guardan el código `erp`) |
 | `ofy-montajes.js` | `window.MENDIZ_OFY` | `ofy-asesor.js` | `{ modelos: { [slug]: { name, tag, claim, text, href, img, alt, color? } }, montajes: [{ modelo, code, precio, tipo, disciplina, modalidad, material, eje, gama, version, horquilla, transmision, ruedas (códigos ERP), horquillaLabel, ruedasLabel, ruedasImg, specs }] }` |
 | `distribuidores-data.js` | `window.MENDIZ_DISTRIBUIDORES` | `distribuidores.js` | `{ provincias: { [nombre]: [lat, lng] }, distribuidores: [{ n, p, l, s, t, w? }] }` (`n` nombre, `p` provincia, `l` localidad/CP, `s` calle, `t` teléfono, `w` web) |

@@ -184,9 +184,29 @@
   aspect-ratio: 2500 / 1380;   /* recorta el margen transparente de arriba y abajo */
   object-fit: cover;
 }
-/* Bajo la bici, centrados en una fila: las tres muestras de color (el
-   nombre del grupo queda para lectores de pantalla) y, al lado, «Configurar
-   la tuya» (lleva el color elegido al configurador) */
+/* La sombra comparte el encuadre del recorte transparente tanto en la
+   presentación como en las tarjetas de la F9 y la F14. */
+.product--f9 .product-stage__bike,
+.product--f9 .build-card__media > img,
+.product--f14 .product-stage__bike,
+.product--f14 .build-card__media > img,
+.product--f14 [data-closed-build-bike] {
+  background: url("../assets/img/f9-sl/f09-sombra.webp") center / cover no-repeat;
+}
+.product--g12 .build-card__media > img {
+  background: url("../assets/img/g12-sl/g12-sombra.webp") center / cover no-repeat;
+}
+/* El mismo negro lleva logotipos distintos en la SL-SLP y en la MPL. */
+.product-stage__selection {
+  margin: var(--s-4) var(--margin) 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  color: var(--c-ink-2);
+}
+.product-stage__selection + .product-stage__actions { margin-top: var(--s-3); }
+.product--f14 .product-stage__actions .btn { min-width: 11rem; }
+.product--f14 .subnav__name { min-width: 4.5rem; }
 .product-stage__actions {
   display: flex;
   flex-wrap: wrap;
